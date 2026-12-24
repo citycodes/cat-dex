@@ -1,26 +1,14 @@
-name: Build Cat Tech APK
-on:
-  push:
-  workflow_dispatch:
-permissions:
-  contents: read
+name: Build APK
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract Android project
-        run: unzip -q CatDex.zip -d .
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+        with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: 8.5
-      - name: Build debug APK
-        run: gradle -p CatDex assembleDebug --no-daemon --stacktrace
+        with: { gradle-version: '8.5' }
+      - run: unzip -o CatDex.zip && cd CatDex && gradle assembleDebug
       - uses: actions/upload-artifact@v4
-        with:
-          name: CatDex-APK
-          path: CatDex/app/build/outputs/apk/debug/app-debug.apk
+        with: { name: CatDex-APK, path: CatDex/app/build/outputs/apk/debug/app-debug.apk }
